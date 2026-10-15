@@ -158,6 +158,13 @@ const fleetSchema = new mongoose.Schema(
             default: "",
         },
 
+        // JSON-LD structured data (script tag content for SEO)
+        script: {
+            type: String,
+            trim: true,
+            default: "",
+        },
+
         // ----- Admin Control -----
         isActive: {
             type: Boolean,

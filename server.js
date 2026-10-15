@@ -194,10 +194,10 @@ app.get("/sitemap.xml", async (req, res) => {
     // title / name are fetched so we can skip incomplete documents that
     // would render a 404 even though isActive is true.
     const [blogs, services, fleets, events] = await Promise.all([
-      Blog.find({ isActive: true }, "slug title updatedAt").lean(),
-      Service.find({ isActive: true }, "slug name updatedAt").lean(),
-      Fleet.find({ isActive: true }, "slug name updatedAt").lean(),
-      Event.find({ isActive: true }, "slug title updatedAt").lean(),
+      Blog.find({ isActive: true }, "slug title name updatedAt").lean(),
+      Service.find({ isActive: true }, "slug title name updatedAt").lean(),
+      Fleet.find({ isActive: true }, "slug title name updatedAt").lean(),
+      Event.find({ isActive: true }, "slug title name updatedAt").lean(),
     ]);
 
     // A slug is only safe to emit if it's a non-empty, trimmed string with
@@ -222,8 +222,8 @@ app.get("/sitemap.xml", async (req, res) => {
     }
 
     for (const s of services) {
-      // Skip if slug is missing/malformed or the document has no name (page would 404)
-      if (!isValidSlug(s.slug) || !s.name) continue;
+      // Skip if slug is missing/malformed or the document has no title/name (page would 404)
+      if (!isValidSlug(s.slug) || (!s.title && !s.name)) continue;
       urlEntries.push(`
     <url>
         <loc>${SITE_URL_SITEMAP}/services/${s.slug}</loc>
@@ -234,8 +234,8 @@ app.get("/sitemap.xml", async (req, res) => {
     }
 
     for (const f of fleets) {
-      // Skip if slug is missing/malformed or the document has no name (page would 404)
-      if (!isValidSlug(f.slug) || !f.name) continue;
+      // Skip if slug is missing/malformed or the document has no title/name (page would 404)
+      if (!isValidSlug(f.slug) || (!f.title && !f.name)) continue;
       urlEntries.push(`
     <url>
         <loc>${SITE_URL_SITEMAP}/fleet/${f.slug}</loc>

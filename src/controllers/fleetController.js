@@ -1,6 +1,7 @@
 import { Fleet } from "../models/fleet.model.js";
 import { Pricing } from "../models/pricing.model.js";
 import { deleteFile } from "../middlewares/multer.js";
+import { sitemapState } from "../utils/sitemapCache.js";
 
 // @desc    Create a new fleet entry
 // @route   POST /api/fleet
@@ -10,7 +11,7 @@ export const createFleet = async (req, res) => {
             title, subtitle, slug, description, longDescription,
             specifications, features, vehicleId,
             passengers, luggage, seoTitle, seoDescription,
-            isActive, priority, meta_title, meta_description,
+            isActive, priority, meta_title, meta_description, script,
             sections, faqs, pricingOptions,
         } = req.body;
 
@@ -76,6 +77,7 @@ export const createFleet = async (req, res) => {
             luggage: parseInt(luggage) || 0,
             seoTitle: seoTitle || "",
             seoDescription: seoDescription || "",
+            script: script || "",
             isActive: parseBool(isActive, true),
             priority: parseInt(priority) || 0,
             meta_title: meta_title || "",
@@ -85,6 +87,7 @@ export const createFleet = async (req, res) => {
             pricingOptions: parseArray(pricingOptions),
         });
 
+        sitemapState.bust();
         res.status(201).json({ success: true, message: "Fleet entry created", fleet });
     } catch (error) {
         // Clean up uploaded files on error
@@ -280,7 +283,7 @@ export const updateFleet = async (req, res) => {
             title, subtitle, slug, description, longDescription,
             specifications, features, vehicleId,
             passengers, luggage, seoTitle, seoDescription,
-            isActive, priority, meta_title, meta_description,
+            isActive, priority, meta_title, meta_description, script,
             sections, faqs, pricingOptions,
         } = req.body;
 
@@ -301,6 +304,7 @@ export const updateFleet = async (req, res) => {
         if (luggage !== undefined) fleet.luggage = parseInt(luggage);
         if (seoTitle !== undefined) fleet.seoTitle = seoTitle;
         if (seoDescription !== undefined) fleet.seoDescription = seoDescription;
+        if (script !== undefined) fleet.script = script;
         if (meta_title !== undefined) fleet.meta_title = meta_title;
         if (meta_description !== undefined) fleet.meta_description = meta_description;
         if (isActive !== undefined) fleet.isActive = parseBool(isActive, true);
@@ -344,6 +348,7 @@ export const updateFleet = async (req, res) => {
         }
 
         await fleet.save();
+        sitemapState.bust();
         res.status(200).json({ success: true, message: "Fleet entry updated", fleet });
     } catch (error) {
         if (req.files?.heroImage?.[0]) deleteFile(req.files.heroImage[0].path);
@@ -378,6 +383,7 @@ export const deleteFleet = async (req, res) => {
         });
 
         await Fleet.findByIdAndDelete(req.params.id);
+        sitemapState.bust();
         res.status(200).json({ success: true, message: "Fleet entry deleted" });
     } catch (error) {
         console.error("Error deleting fleet:", error);
