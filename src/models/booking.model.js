@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+﻿import mongoose from "mongoose";
 
 const bookingSchema = new mongoose.Schema(
     {
@@ -101,6 +101,21 @@ const bookingSchema = new mongoose.Schema(
             default: "pending",
         },
         paymentIntentId: { type: String },
+
+        // Multi-currency: customer currency choice and converted values
+        paymentCurrency: {
+            type: String,
+            enum: ['gbp', 'usd', 'eur', 'aed'],
+            default: 'gbp',
+        },
+        presentmentCurrency: {
+            type: String,
+            enum: ['gbp', 'usd', 'eur', 'aed'],
+            default: 'gbp',
+        },
+        paymentAmount: { type: Number },   // converted amount actually charged
+        gbpFare:       { type: Number },   // original GBP total
+        exchangeRate:  { type: Number },   // rate used at time of booking
 
         // Reference to user if registered
         userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
