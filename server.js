@@ -362,7 +362,7 @@ app.get("/", async (req, res, next) => {
   try {
     const template = getIndexTemplate();
     const metaTags = `
-      <title>Chauffeur Service in London | Travel In Style & Comfort | JK Executive</title>
+      <title>Executive Chauffeur Service London – Book 24/7 Today</title>
       <meta name="description" content="Premium chauffeur services in London and across the UK. Professional drivers for airport transfers, business travel, and special events. Book your luxury ride today." />
       <meta property="og:title" content="Chauffeur Service in London | JK Executive Chauffeurs" />
       <meta property="og:description" content="Luxury chauffeur services for airport transfers, corporate travel and events in London." />
@@ -578,7 +578,26 @@ app.get("/blog/:slug", async (req, res, next) => {
     const safeData = JSON.stringify(blog).replace(/<\/script>/gi, "<\\/script>");
     const preloadScript = `<script>window.__BLOG_DATA__ = ${safeData};</script>`;
 
-    const finalHtml = injectMeta(template, metaTags, preloadScript);
+    // Inject FAQPage JSON-LD so Google sees it in the initial server-rendered HTML
+    let faqSchemaScript = "";
+    if (blog.faqs && blog.faqs.length > 0) {
+      const faqJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: blog.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      };
+      const safeJson = JSON.stringify(faqJsonLd).replace(/<\/script>/gi, "<\\/script>");
+      faqSchemaScript = `<script type="application/ld+json">${safeJson}</script>`;
+    }
+
+    const finalHtml = injectMeta(template, metaTags, `${preloadScript}${faqSchemaScript}`);
     return res.status(200).set({ "Content-Type": "text/html" }).end(finalHtml);
 
   } catch (err) {
@@ -630,7 +649,26 @@ app.get("/services/:slug", async (req, res, next) => {
       <meta property="og:url" content="${SITE_URL}/services/${slug}" />
       <link rel="canonical" href="${SITE_URL}/services/${slug}" />`;
 
-    const finalHtml = injectMeta(template, metaTags);
+    // Inject FAQPage JSON-LD so Google sees it in the initial server-rendered HTML
+    let faqSchemaScript = "";
+    if (service.faqs && service.faqs.length > 0) {
+      const faqJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: service.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      };
+      const safeJson = JSON.stringify(faqJsonLd).replace(/<\/script>/gi, "<\\/script>");
+      faqSchemaScript = `<script type="application/ld+json">${safeJson}</script>`;
+    }
+
+    const finalHtml = injectMeta(template, metaTags, faqSchemaScript);
     return res.status(200).set({ "Content-Type": "text/html" }).end(finalHtml);
   } catch (err) {
     console.error("SSR error for /services/:slug →", err.message);
@@ -687,6 +725,34 @@ app.get("/fleet", async (req, res, next) => {
 });
 
 // SSR: /fleet/:slug — Fleet detail page
+// app.get("/fleet/:slug", async (req, res, next) => {
+//   try {
+//     const { slug } = req.params;
+//     const vehicle = await Fleet.findOne({ slug, isActive: true }).lean();
+//     if (!vehicle) return next();
+
+//     const template = getIndexTemplate();
+//     const seoTitle = vehicle.seoTitle || vehicle.meta_title || vehicle.title;
+//     const seoDesc = vehicle.seoDescription || vehicle.meta_description || vehicle.description || "";
+//     const imgUrl = vehicle.heroImage?.url || `${SITE_URL}/logo.png`;
+
+//     const metaTags = `
+//       <title>${seoTitle}</title>
+//       <meta name="description" content="${seoDesc.replace(/"/g, "&quot;")}" />
+//       <meta property="og:title" content="${seoTitle.replace(/"/g, "&quot;")}" />
+//       <meta property="og:description" content="${seoDesc.replace(/"/g, "&quot;")}" />
+//       <meta property="og:image" content="${imgUrl}" />
+//       <meta property="og:url" content="${SITE_URL}/fleet/${slug}" />
+//       <link rel="canonical" href="${SITE_URL}/fleet/${slug}" />`;
+
+//     const finalHtml = injectMeta(template, metaTags);
+//     return res.status(200).set({ "Content-Type": "text/html" }).end(finalHtml);
+//   } catch (err) {
+//     console.error("SSR error for /fleet/:slug →", err.message);
+//     return next();
+//   }
+// });
+// SSR: /fleet/:slug — Fleet detail page
 app.get("/fleet/:slug", async (req, res, next) => {
   try {
     const { slug } = req.params;
@@ -707,13 +773,33 @@ app.get("/fleet/:slug", async (req, res, next) => {
       <meta property="og:url" content="${SITE_URL}/fleet/${slug}" />
       <link rel="canonical" href="${SITE_URL}/fleet/${slug}" />`;
 
-    const finalHtml = injectMeta(template, metaTags);
+    // Inject FAQPage JSON-LD so Google sees it in the initial server-rendered HTML
+    let faqSchemaScript = "";
+    if (vehicle.faqs && vehicle.faqs.length > 0) {
+      const faqJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: vehicle.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      };
+      const safeJson = JSON.stringify(faqJsonLd).replace(/<\/script>/gi, "<\\/script>");
+      faqSchemaScript = `<script type="application/ld+json">${safeJson}</script>`;
+    }
+
+    const finalHtml = injectMeta(template, metaTags, faqSchemaScript);
     return res.status(200).set({ "Content-Type": "text/html" }).end(finalHtml);
   } catch (err) {
     console.error("SSR error for /fleet/:slug →", err.message);
     return next();
   }
 });
+
 
 // SSR: Static Informational Pages
 const staticPages = [
