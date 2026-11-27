@@ -363,14 +363,15 @@ app.get("/", async (req, res, next) => {
     const template = getIndexTemplate();
     const metaTags = `
       <title>Executive Chauffeur Service London – Book 24/7 Today</title>
+      <meta name="title" content="Executive Chauffeur Service London – Book 24/7 Today" />
       <meta name="description" content="Premium chauffeur services in London and across the UK. Professional drivers for airport transfers, business travel, and special events. Book your luxury ride today." />
-      <meta property="og:title" content="Chauffeur Service in London | JK Executive Chauffeurs" />
+      <meta property="og:title" content="Executive Chauffeur Service London – Book 24/7 Today" />
       <meta property="og:description" content="Luxury chauffeur services for airport transfers, corporate travel and events in London." />
       <meta property="og:image" content="${SITE_URL}/JkLogo.png" />
       <meta property="og:url" content="${SITE_URL}/" />
       <meta property="og:type" content="website" />
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content="Chauffeur Service in London | JK Executive Chauffeurs" />
+      <meta name="twitter:title" content="Executive Chauffeur Service London – Book 24/7 Today" />
       <meta name="twitter:description" content="Luxury chauffeur services for airport transfers, corporate travel and events in London." />
       <link rel="canonical" href="${SITE_URL}/" />`;
 
