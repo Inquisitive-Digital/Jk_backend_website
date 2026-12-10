@@ -6,7 +6,9 @@ const TEST_MODE_ORIGINS = [
     "http://127.0.0.1",
     "https://localhost",
     "https://127.0.0.1",
-    "https://jk-frontend-nine.vercel.app"
+    "https://jk-frontend-nine.vercel.app",
+    "https://dev.jkexecutivechauffeurs.com",
+    "https://www.dev.jkexecutivechauffeurs.com"
 ];
 
 // Check if an origin should use test mode
